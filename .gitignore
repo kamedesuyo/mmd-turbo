@@ -1,0 +1,11 @@
+D_work/
+R_research/
+x64/
+*.o
+*.obj
+*.exe
+*.dll
+*.log
+*.bak
+*.tmp
+*.zip
