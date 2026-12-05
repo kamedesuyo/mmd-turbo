@@ -157,8 +157,10 @@ class AnimTexAccel {
     using FnIsMatrixIdentity = GpStatus(WINAPI *)(GpMatrix *, BOOL *);
 
     static AnimTexAccel &instance() {
-        static AnimTexAccel inst;
-        return inst;
+        // Heap-allocated singleton intentionally omits process-exit destructor to prevent loader-lock deadlocks
+        // or std::terminate on an active prefetch thread during ExitProcess.
+        static AnimTexAccel *inst = new AnimTexAccel();
+        return *inst;
     }
 
     void configure(bool enable, size_t maxMB, int prefetchFrames) {
