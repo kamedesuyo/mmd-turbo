@@ -170,7 +170,7 @@ class TurboFactory final : public IDirect3D9 {
 
     TurboFactory(IDirect3D9 *api, const Config &c) : inner(api), cfg(c) {}
     ~TurboFactory() {
-        if (inner)
+        if (!TurboDevice::isProcessShuttingDown() && inner)
             inner->Release();
     }
 

@@ -494,7 +494,17 @@ class TurboDevice final : public IDirect3DDevice9 {
             factory->AddRef();
     }
 
+    static bool isProcessShuttingDown() {
+        using Fn = BOOLEAN (WINAPI *)();
+        static Fn fn = reinterpret_cast<Fn>(reinterpret_cast<void *>(
+            GetProcAddress(GetModuleHandleW(L"ntdll.dll"), "RtlDllShutdownInProgress")));
+        return fn && fn() != 0;
+    }
+
     ~TurboDevice() {
+        // Skip D3D9 COM releases during ExitProcess to avoid driver DestroyDevice deadlocks.
+        if (isProcessShuttingDown())
+            return;
         // Release pending COM references before releasing inner device.
         discardPending();
         activeRecording.reset();
